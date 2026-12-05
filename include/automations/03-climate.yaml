@@ -197,3 +197,15 @@
         actions:
           - action: reset_hvac_dust_filter
             title: "Reset filter"
+
+# Turn the HVAC beep back off whenever it turns on, e.g. when it reverts to on after a power outage
+- id: "0310"
+  alias: Climate - Keep HVAC beep off
+  triggers:
+    trigger: state
+    entity_id: switch.living_room_hvac_beep
+    to: "on"
+  actions:
+    action: switch.turn_off
+    target:
+      entity_id: switch.living_room_hvac_beep
