@@ -16,7 +16,7 @@
         entity_id: climate.living_room_hvac
       data:
         hvac_mode: heat
-    # Wait for the mode switch to actually land before pushing temperature/fan, otherwise the HVAC can apply them against the old mode
+    # Wait for the mode switch to actually land before pushing temperature, otherwise the HVAC can apply it against the old mode
     - wait_template: "{{ states('climate.living_room_hvac') == 'heat' }}"
       timeout:
         seconds: 20
@@ -26,13 +26,6 @@
         entity_id: climate.living_room_hvac
       data:
         temperature: "{{ states.input_number.living_room_hvac_target.state | float - states.input_number.living_room_hvac_offset.state | float }}"
-    - delay:
-        seconds: 5
-    - action: climate.set_fan_mode
-      target:
-        entity_id: climate.living_room_hvac
-      data:
-        fan_mode: low
 
 # Start the AC when warm inside, and vacation mode is off
 - id: "0302"
@@ -55,7 +48,7 @@
         entity_id: climate.living_room_hvac
       data:
         hvac_mode: cool
-    # Wait for the mode switch to actually land before pushing temperature/fan, otherwise the HVAC can apply them against the old mode
+    # Wait for the mode switch to actually land before pushing temperature, otherwise the HVAC can apply it against the old mode
     - wait_template: "{{ states('climate.living_room_hvac') == 'cool' }}"
       timeout:
         seconds: 20
@@ -65,17 +58,11 @@
         entity_id: climate.living_room_hvac
       data:
         temperature: "{{ states.input_number.living_room_hvac_target.state | float + states.input_number.living_room_hvac_offset.state | float }}"
-    - delay:
-        seconds: 5
-    - action: climate.set_fan_mode
-      target:
-        entity_id: climate.living_room_hvac
-      data:
-        fan_mode: auto
 
-# Change HVAC temperature when target/offset changes, or whenever HVAC switches to heat (covers mode changes not made via 0301, e.g. manual)
+# Change HVAC temperature when target/offset changes, or whenever HVAC switches to heat (manual or via 0301); on a mode switch also apply the default fan (low)
 - id: "0303"
   alias: Climate - Change temperature heat
+  mode: queued
   triggers:
     - trigger: state
       entity_id: input_number.living_room_hvac_target
@@ -84,20 +71,36 @@
     - trigger: state
       entity_id: climate.living_room_hvac
       to: heat
+      id: mode_change
   conditions:
     condition: state
     entity_id: climate.living_room_hvac
     state: heat
   actions:
-    action: climate.set_temperature
-    target:
-      entity_id: climate.living_room_hvac
-    data:
-      temperature: "{{ states.input_number.living_room_hvac_target.state | float - states.input_number.living_room_hvac_offset.state | float }}"
+    - action: climate.set_temperature
+      target:
+        entity_id: climate.living_room_hvac
+      data:
+        temperature: "{{ states.input_number.living_room_hvac_target.state | float - states.input_number.living_room_hvac_offset.state | float }}"
+    # Default fan only on a real mode switch, not on target/offset changes or recovery from unavailable, so a manual fan choice sticks
+    - if:
+        - condition: trigger
+          id: mode_change
+        - "{{ trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+      then:
+        # Space the commands out so the HVAC doesn't drop the second one
+        - delay:
+            seconds: 5
+        - action: climate.set_fan_mode
+          target:
+            entity_id: climate.living_room_hvac
+          data:
+            fan_mode: low
 
-# Change HVAC temperature when target/offset changes, or whenever HVAC switches to cool (covers mode changes not made via 0302, e.g. manual)
+# Change HVAC temperature when target/offset changes, or whenever HVAC switches to cool (manual or via 0302); on a mode switch also apply the default fan (auto)
 - id: "0304"
   alias: Climate - Change temperature cool
+  mode: queued
   triggers:
     - trigger: state
       entity_id: input_number.living_room_hvac_target
@@ -106,16 +109,31 @@
     - trigger: state
       entity_id: climate.living_room_hvac
       to: cool
+      id: mode_change
   conditions:
     condition: state
     entity_id: climate.living_room_hvac
     state: cool
   actions:
-    action: climate.set_temperature
-    target:
-      entity_id: climate.living_room_hvac
-    data:
-      temperature: "{{ states.input_number.living_room_hvac_target.state | float + states.input_number.living_room_hvac_offset.state | float }}"
+    - action: climate.set_temperature
+      target:
+        entity_id: climate.living_room_hvac
+      data:
+        temperature: "{{ states.input_number.living_room_hvac_target.state | float + states.input_number.living_room_hvac_offset.state | float }}"
+    # Default fan only on a real mode switch, not on target/offset changes or recovery from unavailable, so a manual fan choice sticks
+    - if:
+        - condition: trigger
+          id: mode_change
+        - "{{ trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+      then:
+        # Space the commands out so the HVAC doesn't drop the second one
+        - delay:
+            seconds: 5
+        - action: climate.set_fan_mode
+          target:
+            entity_id: climate.living_room_hvac
+          data:
+            fan_mode: auto
 
 # Turn off the heat when warm inside, and the heat is on
 - id: "0305"
