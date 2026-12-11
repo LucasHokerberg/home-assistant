@@ -5,6 +5,8 @@ sensor:
     unit_of_measurement: SEK/kWh
     icon: mdi:cash-sync
     state: >-
-      {{ (float(state_attr('sensor.nordpool_kwh_se4_sek', 'average')) +
-      float(states.input_number.kraftringen_transfer_price.state) + float(states.input_number.kraftringen_energy_tax.state)
-      + float(states.input_number.fortum_surcharge.state)) | round(2) }}
+      {{ ((states('sensor.nord_pool_se4_current_price') | float
+      + states('input_number.kraftringen_transfer_price') | float
+      + states('input_number.kraftringen_energy_tax') | float
+      + states('input_number.kraftringen_variable_costs') | float
+      + states('input_number.kraftringen_surcharge') | float) * 1.25) | round(3) }}
