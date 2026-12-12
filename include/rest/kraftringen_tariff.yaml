@@ -1,0 +1,35 @@
+# Kraftringen Nät grid tariff (16 A), ex-VAT. Refreshed daily; keeps the latest component that has started
+- resource: https://apim.kraftringen.se/customer/tariffs/tariffs
+  scan_interval: 86400
+  sensor:
+    - name: Kraftringen Grid Fixed Energy Fee
+      unique_id: kraftringen_grid_fixed_energy_fee
+      unit_of_measurement: SEK/kWh
+      icon: mdi:transmission-tower-export
+      value_template: >-
+        {% set t = value_json.tariffs | selectattr('product', 'eq', 'grid.cons.lsp.16A') | first %}
+        {% set today = now().date().isoformat() %}
+        {{ (t.energyPrice.components | selectattr('reference', 'eq', 'fixed')
+        | selectattr('validPeriod.fromIncluding', 'le', today)
+        | sort(attribute='validPeriod.fromIncluding') | last).price.priceExVat }}
+
+    - name: Kraftringen Grid Spot Share
+      unique_id: kraftringen_grid_spot_share
+      icon: mdi:percent
+      value_template: >-
+        {% set t = value_json.tariffs | selectattr('product', 'eq', 'grid.cons.lsp.16A') | first %}
+        {% set today = now().date().isoformat() %}
+        {{ (t.energyPrice.components | selectattr('reference', 'eq', 'spot')
+        | selectattr('validPeriod.fromIncluding', 'le', today)
+        | sort(attribute='validPeriod.fromIncluding') | last).spotPriceSettings.multiplier }}
+
+    - name: Kraftringen Grid Energy Tax
+      unique_id: kraftringen_grid_energy_tax
+      unit_of_measurement: SEK/kWh
+      icon: mdi:sack-percent
+      value_template: >-
+        {% set t = value_json.tariffs | selectattr('product', 'eq', 'grid.cons.lsp.16A') | first %}
+        {% set today = now().date().isoformat() %}
+        {{ (t.energyPrice.components | selectattr('reference', 'eq', 'tax')
+        | selectattr('validPeriod.fromIncluding', 'le', today)
+        | sort(attribute='validPeriod.fromIncluding') | last).price.priceExVat }}
