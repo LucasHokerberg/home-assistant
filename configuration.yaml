@@ -52,7 +52,7 @@ group: !include_dir_named include/groups/
 
 notify: !include include/notify.yaml
 
-rest: !include_dir_list include/rest/
+rest: !include_dir_merge_list include/rest/
 
 scene: !include scenes.yaml
 
