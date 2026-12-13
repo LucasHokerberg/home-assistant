@@ -1,0 +1,10 @@
+sensor:
+  - name: Kraftringen Grid Transfer Price
+    unique_id: kraftringen_grid_transfer_price
+    default_entity_id: sensor.kraftringen_grid_transfer_price
+    unit_of_measurement: SEK/kWh
+    icon: mdi:transmission-tower-export
+    state: >-
+      {{ (states('sensor.nord_pool_se4_current_price') | float
+      * states('sensor.kraftringen_grid_spot_share') | float
+      + states('sensor.kraftringen_grid_fixed_energy_fee') | float) | round(4) }}
