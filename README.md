@@ -17,6 +17,7 @@ include/
   alerts/                    # alert: entries, paired with acknowledge handlers in 01-action.yaml
   scripts/                   # Reusable scripts (bedtime, wake up, dishwasher, etc.)
   templates/                 # Template sensors
+  rest/                      # REST sensors (Kraftringen grid tariff)
   groups/                    # Entity groups
   zones/                     # Location zones
   customizations/            # Per-entity customizations

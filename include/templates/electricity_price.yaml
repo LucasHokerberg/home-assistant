@@ -6,7 +6,8 @@ sensor:
     icon: mdi:cash-sync
     state: >-
       {{ ((states('sensor.nord_pool_se4_current_price') | float
-      + states('input_number.kraftringen_transfer_price') | float
-      + states('input_number.kraftringen_energy_tax') | float
+      * (1 + states('sensor.kraftringen_grid_spot_share') | float)
+      + states('sensor.kraftringen_grid_fixed_energy_fee') | float
+      + states('sensor.kraftringen_grid_energy_tax') | float
       + states('input_number.kraftringen_variable_costs') | float
       + states('input_number.kraftringen_surcharge') | float) * 1.25) | round(3) }}
