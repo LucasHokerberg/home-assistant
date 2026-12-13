@@ -9,5 +9,5 @@ sensor:
       * (1 + states('sensor.kraftringen_grid_spot_share') | float)
       + states('sensor.kraftringen_grid_fixed_energy_fee') | float
       + states('sensor.kraftringen_grid_energy_tax') | float
-      + states('sensor.kraftringen_variable_costs_estimate') | float
+      + states('input_number.kraftringen_variable_costs') | float
       + states('input_number.kraftringen_surcharge') | float) * 1.25) | round(3) }}

@@ -1,6 +1,6 @@
-# Remind on the 5th each month to add Rörliga kostnader from the new Elhandel invoice to the history
+# Remind on the 5th each month to check variable costs and surcharge against the new Elhandel invoice
 - id: "1401"
-  alias: Energy - Add Invoice Variable Costs
+  alias: Energy - Check Invoice Prices
   triggers:
     - trigger: time
       at: "09:00:00"
@@ -11,6 +11,6 @@
     - action: notify.home_mobile_apps
       data:
         title: "HalloNET Home"
-        message: "Add Rörliga kostnader (öre/kWh) from the new Elhandel invoice to Variable Costs History."
+        message: "Compare Rörliga kostnader and Fast påslag on the Elhandel invoice with the Variable Costs and Surcharge helpers."
         data:
           channel: Energy
